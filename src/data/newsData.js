@@ -1,4 +1,4 @@
-export const newsList = [
+const legacyNewsList = [
   {
     id: '613',
     title: "PICO Space Pro发布：轻量VR头显引领虚拟现实新体验",
@@ -9202,3 +9202,19 @@ export const newsList = [
     ]
   }
 ];
+// 自动扫描 src/data/news/ 目录下所有带时间戳的独立新闻文件（支持 .js 和 .json）
+const dailyModules = import.meta.glob('./news/*.{js,json}', { eager: true });
+
+let dailyNewsList = [];
+for (const path in dailyModules) {
+  const mod = dailyModules[path];
+  const items = mod.default || mod.newsList || [];
+  if (Array.isArray(items)) {
+    dailyNewsList = dailyNewsList.concat(items);
+  }
+}
+
+// 合并每日新文章与历史存量文章，并按 ID 从大到小倒序排列（最新发布的排在最前面）
+export const newsList = [...dailyNewsList, ...legacyNewsList].sort(
+  (a, b) => Number(b.id) - Number(a.id)
+);
